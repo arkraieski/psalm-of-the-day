@@ -5,9 +5,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <p class="loading-text">Loading today's Psalm…</p>
   <script define:vars={{ base: import.meta.env.BASE_URL }}>
     const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 1);
-    const dayOfYear = Math.ceil((now - start) / 86400000) + 1;
-    const n = ((dayOfYear - 1) % 150) + 1;
+    // Compare local calendar dates in UTC, where every day is exactly 24 hours,
+    // so daylight saving changes can't shift the count. Jan 1 = 0.
+    const dayIndex = (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+      - Date.UTC(now.getFullYear(), 0, 1)) / 86400000;
+    const n = (dayIndex % 150) + 1;
 
     const translation = localStorage.getItem('favored-translation') || 'web';
     const pathMap = {
